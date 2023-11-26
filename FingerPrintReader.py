@@ -1,5 +1,7 @@
 import hashlib
 import time
+import os
+import configparser
 import RPi.GPIO as GPIO
 from pyfingerprint.pyfingerprint import PyFingerprint
 from pyfingerprint.pyfingerprint import FINGERPRINT_CHARBUFFER1
@@ -7,6 +9,9 @@ from pyfingerprint.pyfingerprint import FINGERPRINT_CHARBUFFER1
 GPIO_PIN = 24
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(GPIO_PIN, GPIO.OUT)
+
+# Configuration file path
+config_file_path = os.path.expanduser("~/.fingerprint_config.ini")
 
 # Function to initialize the fingerprint Sensor
 def initialize_sensor():
@@ -18,10 +23,17 @@ def initialize_sensor():
         print('Exception message: ' + str(e))
         exit(1)
 
+
+# Function to read configuration data
+def read_config():
+    config = configparser.ConfigParser()
+    config.read(config_file_path)
+    return config
+
 ## Tries to search the finger and calculate hash
-def verify_fingerprint(fingerprint_sensor):
+def verify_fingerprint(fingerprint_sensor,config):
     try:
-        print('Waiting for finger...')
+        print('Place the finger on the Sensor...')
         ## Wait that finger is read
         while (fingerprint_sensor.readImage() == False ):
             pass
@@ -37,17 +49,24 @@ def verify_fingerprint(fingerprint_sensor):
 
         if ( positionNumber == -1 ):
             print('No match found!')
-            return
+            return False
         
         else:
-            print('Found User at position #' + str(positionNumber))
-            print('The accuracy score is: ' + str(accuracyScore))
-            do_Logic()
+            if config.has_section(positionNumber):
+                user_id = config.get(positionNumber, "Name")
+                #print('Found User at position #' + str(positionNumber))
+                print(f'{user_id} found at position {positionNumber}')
+                print('The accuracy score is: ' + str(accuracyScore))
+                do_Logic()
+                return True
+            else:
+                print('User not found at configuration file')
+                print(f'Position Number {positionNumber}')
 
     except Exception as e:
         print('Operation failed!')
         print('Exception message: ' + str(e))
-        return
+        return False
     
 
 def do_Logic():
@@ -60,8 +79,10 @@ if __name__ == '__main__':
 
     # Initialize fingerprint sensor
     fingerprint_sensor = initialize_sensor()
+    # Read configuration data
+    config = read_config()
+    while True:
+        if fingerprint_sensor:
+            verified_user = verify_fingerprint(fingerprint_sensor,config)
 
-    if fingerprint_sensor:
-        verified_user = verify_fingerprint(fingerprint_sensor)
-
-        GPIO.cleanup()
+            GPIO.cleanup()
