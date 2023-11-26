@@ -27,7 +27,11 @@ def initialize_sensor():
 # Function to read configuration data
 def read_config():
     config = configparser.ConfigParser()
-    config.read(config_file_path)
+    try:
+        config.read(config_file_path)
+    except configparser.Error as e:
+        print(f"Error reading configutation: {e}")
+        config = None
     return config
 
 ## Tries to search the finger and calculate hash
@@ -81,8 +85,13 @@ if __name__ == '__main__':
     fingerprint_sensor = initialize_sensor()
     # Read configuration data
     config = read_config()
-    while True:
-        if fingerprint_sensor:
-            verified_user = verify_fingerprint(fingerprint_sensor,config)
+    if config:
+        while True:
+            if fingerprint_sensor:
+                verified_user = verify_fingerprint(fingerprint_sensor,config)
 
-            GPIO.cleanup()
+                GPIO.cleanup()
+    else:
+        print("Configuration Reading Failure")
+        time.sleep(3)
+        exit(0)

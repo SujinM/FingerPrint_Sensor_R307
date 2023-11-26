@@ -186,32 +186,36 @@ if __name__ == '__main__':
 
         # Read configuration data
         config = read_config()
-
-        password = input('Enter password: ')
-        for i in range(3):
-            if password != '9510':
-                print(f'Incorrect password. Try Again. {i} Attempt ...')
-                
-                if i==3 :
-                    time.sleep(2)
-                    exit(0)
-            else:
-                Flag = True
-                break
-
-        if Flag:
-            while True:
-                # Menu
-                print('\n1. Add User\n2. Delete User\n3. View All Users\n4. Exit')
-                choice = input('Enter your choice: ')
-
-                if choice == '1':
-                    add_user(fingerprint_sensor,config)
-                elif choice == '2':
-                    delete_user(fingerprint_sensor,config)
-                elif choice == '3':
-                    view_all_users(config)
-                elif choice == '4':
-                    break
+        if config:
+            password = input('Enter password: ')
+            for i in range(3):
+                if password != '9510':
+                    print(f'Incorrect password. Try Again. {i} Attempt ...')
+                    
+                    if i==3 :
+                        time.sleep(2)
+                        exit(0)
                 else:
-                    print('Invalid choice. Please try again.')
+                    Flag = True
+                    break
+
+            if Flag:
+                while True:
+                    # Menu
+                    print('\n1. Add User\n2. Delete User\n3. View All Users\n4. Exit')
+                    choice = input('Enter your choice: ')
+
+                    if choice == '1':
+                        add_user(fingerprint_sensor,config)
+                    elif choice == '2':
+                        delete_user(fingerprint_sensor,config)
+                    elif choice == '3':
+                        view_all_users(config)
+                    elif choice == '4':
+                        break
+                    else:
+                        print('Invalid choice. Please try again.')
+        else:
+            print("Reading Configutaion Failure")
+            time.sleep(3)
+            exit(0)
