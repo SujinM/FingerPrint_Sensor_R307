@@ -1,5 +1,6 @@
 import hashlib
 import time
+import logging
 import os
 import configparser
 import RPi.GPIO as GPIO
@@ -13,6 +14,16 @@ GPIO.setup(GPIO_PIN, GPIO.OUT)
 # Configuration file path
 config_file_path = os.path.expanduser("~/.fingerprint_config.ini")
 
+# Log file path
+log_file_path = os.path.expanduser("~/.fingerprint_log.txt")
+
+# Configure the logging module
+logging.basicConfig(
+    filename=log_file_path,
+    level=logging.ERROR,
+    format="%(asctime)s - %(levelname)s: %(message)s",
+)
+
 # Function to initialize the fingerprint Sensor
 def initialize_sensor():
     try:
@@ -21,6 +32,8 @@ def initialize_sensor():
     except Exception as e:
         print('The fingerprint sensor could not be initialized!')
         print('Exception message: ' + str(e))
+        logging.error('The fingerprint sensor could not be initialized!')
+        logging.error('Exception message: ' + str(e))
         exit(1)
 
 
@@ -31,6 +44,7 @@ def read_config():
         config.read(config_file_path)
     except configparser.Error as e:
         print(f"Error reading configutation: {e}")
+        logging.error(f"Error reading configuration: {e}")
         config = None
     return config
 
@@ -54,6 +68,7 @@ def verify_fingerprint(fingerprint_sensor,config):
 
         if ( positionNumber == -1 ):
             print('No match found!')
+            logging.error('No match found!')
             return False
         
         else:
@@ -62,15 +77,21 @@ def verify_fingerprint(fingerprint_sensor,config):
                 #print('Found User at position #' + str(positionNumber))
                 print(f'{user_id} found at position {strPositionNumber}')
                 print('The accuracy score is: ' + str(accuracyScore))
+                logging.info(f'{user_id} found at position {strPositionNumber}')
+                logging.info('The accuracy score is: ' + str(accuracyScore))
                 do_Logic()
                 return True
             else:
                 print('User not found at configuration file')
                 print(f'Position Number {strPositionNumber}')
+                logging.error('User not found in the configuration file')
+                logging.error(f'Position Number {strPositionNumber}')
 
     except Exception as e:
         print('Operation failed!')
         print('Exception message: ' + str(e))
+        logging.error('Operation failed!')
+        logging.error('Exception message: ' + str(e))
         return False
     
 
