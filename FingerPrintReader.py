@@ -50,22 +50,23 @@ def verify_fingerprint(fingerprint_sensor,config):
 
         positionNumber = result[0]
         accuracyScore = result[1]
+        strPositionNumber = str(positionNumber)
 
         if ( positionNumber == -1 ):
             print('No match found!')
             return False
         
         else:
-            if config.has_section(positionNumber):
-                user_id = config.get(positionNumber, "Name")
+            if config.has_section(strPositionNumber):
+                user_id = config.get(strPositionNumber, "Name")
                 #print('Found User at position #' + str(positionNumber))
-                print(f'{user_id} found at position {positionNumber}')
+                print(f'{user_id} found at position {strPositionNumber}')
                 print('The accuracy score is: ' + str(accuracyScore))
                 do_Logic()
                 return True
             else:
                 print('User not found at configuration file')
-                print(f'Position Number {positionNumber}')
+                print(f'Position Number {strPositionNumber}')
 
     except Exception as e:
         print('Operation failed!')
@@ -90,7 +91,7 @@ if __name__ == '__main__':
             if fingerprint_sensor:
                 verified_user = verify_fingerprint(fingerprint_sensor,config)
 
-                GPIO.cleanup()
+                #GPIO.cleanup()
     else:
         print("Configuration Reading Failure")
         time.sleep(3)

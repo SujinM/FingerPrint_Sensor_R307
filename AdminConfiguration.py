@@ -86,11 +86,11 @@ def add_user(fingerprint_sensor,config):
 
         ## Saves template at new position number
         positionNumber = fingerprint_sensor.storeTemplate()
-        
+        strPositionNumber = str(positionNumber)
         # Add user to configuration
-        config.add_section(positionNumber)
-        config.set(positionNumber, 'Name', user_id )
-        config.set(positionNumber, 'Enrolled', 'True')
+        config.add_section(strPositionNumber)
+        config.set(strPositionNumber, 'Name', user_id )
+        config.set(strPositionNumber, 'Enrolled', 'True')
         success = write_config(config)
 
         if success:
@@ -114,12 +114,13 @@ def delete_user(fingerprint_sensor,config):
     try:
         positionNumber = input('Please enter the Register Number you want to delete: ')
         positionNumber = int(positionNumber)
-        user_id = config.get(positionNumber,"Name")
+        strPositionNumber = str(positionNumber)
+        user_id = config.get(strPositionNumber,"Name")
         #if ( fingerprint_sensor.deleteTemplate(positionNumber) == True ):
             #print('User deleted!')
-        if config.has_section(positionNumber):
+        if config.has_section(strPositionNumber):
             if (fingerprint_sensor.deleteTemplate(positionNumber) == True ):
-                config.remove_section(user_id)
+                config.remove_section(strPositionNumber)
                 write_config(config)
                 print(f'User {user_id} deleted successfully.')
             else:
